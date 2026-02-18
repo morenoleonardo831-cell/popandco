@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>POP & CO — Vendas, Pedidos e Caixa</title>
+  <meta name="theme-color" content="#C35A12" />
+  <style>
+    :root{
+      --orange:#C35A12; --orange2:#E07A2B; --ink:#111; --muted:#6B6B6B;
+      --bg:#0f0f12; --card:#15151A; --card2:#1c1c22;
+      --border: rgba(255,255,255,.12); --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --ok:#2bd47a; --bad:#ff5d5d; --warn:#f2c14e; --radius:18px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; min-height:100vh;
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:#f2f2f2;
+      background: radial-gradient(1200px 700px at 20% 0%, rgba(195,90,18,.22), transparent 60%),
+                  radial-gradient(900px 600px at 85% 10%, rgba(224,122,43,.15), transparent 60%),
+                  linear-gradient(180deg, #0b0b0e 0%, #0f0f12 100%);
+    }
+    .wrap{ max-width:1180px; margin:0 auto; padding:18px 16px 60px; }
+    header{ display:flex; gap:14px; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; }
+    .brand{ display:flex; gap:14px; align-items:center; }
+    .logo{
+      width:64px; height:64px; border-radius:50%;
+      background:#fff; overflow:hidden; box-shadow: 0 14px 35px rgba(0,0,0,.35);
+      flex:0 0 auto;
+      display:grid; place-items:center;
+    }
+    .title h1{ margin:0; font-size:18px; }
+    .title p{ margin:4px 0 0; color:rgba(255,255,255,.72); font-size:13px; }
+
+    .btn{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      color:#fff; padding:10px 12px; border-radius:14px; cursor:pointer;
+      font-weight:800; font-size:13px; display:inline-flex; align-items:center; gap:8px;
+      user-select:none; white-space:nowrap;
+    }
+    .btn:hover{ border-color: rgba(255,255,255,.20); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      border-color: rgba(195,90,18,.6);
+      background:linear-gradient(180deg, rgba(195,90,18,.95), rgba(160,70,12,.95));
+    }
+    .btn.danger{
+      border-color: rgba(255,93,93,.55);
+      background:linear-gradient(180deg, rgba(255,93,93,.25), rgba(255,93,93,.12));
+    }
+    .btn.ghost{ background:transparent; }
+
+    .grid{ display:grid; grid-template-columns:260px 1fr; gap:14px; align-items:start; }
+    @media(max-width:980px){ .grid{ grid-template-columns:1fr; } nav{ position:relative !important; top:auto !important; } }
+
+    nav{
+      position:sticky; top:14px;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border-radius: var(--radius);
+      padding:12px; box-shadow: var(--shadow);
+    }
+    .nav-title{ font-size:12px; color:rgba(255,255,255,.70); margin:6px 8px 10px; }
+    .nav-item{
+      width:100%; text-align:left;
+      padding:10px 10px; border-radius:14px;
+      border:1px solid transparent; background:transparent; color:#fff;
+      cursor:pointer; font-weight:900;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      margin-bottom:6px;
+    }
+    .nav-item small{ color:rgba(255,255,255,.65); font-weight:800; }
+    .nav-item.active{
+      border-color: rgba(195,90,18,.55);
+      background:linear-gradient(180deg, rgba(195,90,18,.22), rgba(195,90,18,.10));
+    }
+
+    main{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px; min-height:520px;
+    }
+    .card{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border-radius: var(--radius); padding:12px;
+    }
+    .row{ display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px; }
+    .field{ min-width:200px; flex:1; }
+    .field.small{ min-width:150px; max-width:240px; }
+    .field.tiny{ min-width:120px; max-width:200px; }
+    label{ display:block; font-size:12px; color:rgba(255,255,255,.72); margin:0 0 6px; font-weight:800; }
+
+    input, select, textarea{
+      width:100%; border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.25);
+      color:#fff; padding:10px 10px; outline:none; font-size:14px;
+    }
+    textarea{ min-height:88px; resize:vertical; }
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(195,90,18,.55);
+      box-shadow: 0 0 0 3px rgba(195,90,18,.18);
+    }
+
+    .muted{ color:rgba(255,255,255,.65); font-size:13px; }
+    .hr{ height:1px; background:rgba(255,255,255,.10); margin:12px 0; }
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+    th, td{
+      padding:10px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      font-size:13px; text-align:left; vertical-align:top;
+    }
+    th{
+      font-size:12px; color:rgba(255,255,255,.70);
+      background:rgba(255,255,255,.04); font-weight:900;
+    }
+    tr:last-child td{ border-bottom:none; }
+    .right{ text-align:right; }
+    .actions{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.25);
+      font-size:12px; font-weight:900;
+      white-space:nowrap;
+    }
+    .pill.ok{ border-color: rgba(43,212,122,.35); background:rgba(43,212,122,.12); }
+    .pill.bad{ border-color: rgba(255,93,93,.45); background:rgba(255,93,93,.12); }
+    .pill.warn{ border-color: rgba(242,193,78,.45); background:rgba(242,193,78,.12); }
+
+    .toast{
+      position:fixed; right:16px; bottom:16px; max-width:360px;
+      background:rgba(20,20,26,.92); border:1px solid rgba(255,255,255,.12);
+      border-radius:16px; box-shadow: var(--shadow);
+      padding:12px; opacity:0; transform: translateY(10px);
+      pointer-events:none; transition: all .18s ease; z-index:9999;
+    }
+    .toast.show{ opacity:1; transform:translateY(0); }
+    .toast b{ display:block; margin-bottom:4px; }
+    .toast small{ color:rgba(255,255,255,.72); }
+
+    .kpis{ display:grid; grid-template-columns: repeat(4, minmax(180px,1fr)); gap:10px; }
+    @media(max-width:980px){ .kpis{ grid-template-columns: repeat(2, minmax(160px, 1fr)); } }
+    @media(max-width:520px){ .kpis{ grid-template-columns: 1fr; } }
+    .kpi{
+      border:1px solid var(--border);
+      border-radius:16px; padding:12px;
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+    }
+    .kpi .label{ font-size:12px; color:rgba(255,255,255,.7); font-weight:800; }
+    .kpi .value{ margin-top:6px; font-size:20px; font-weight:1000; }
+    .kpi .sub{ margin-top:4px; font-size:12px; color:rgba(255,255,255,.65); }
+
+    /* impressão */
+    .print-area{ display:none; }
+    @media print{
+      body{ background:#fff; color:#000; }
+      .wrap, header, nav, main, .toast{ display:none !important; }
+      .print-area{ display:block; padding:18px; }
+      .print-area h1{ margin:0 0 8px; }
+      .print-area .box{ border:1px solid #000; padding:10px; margin:10px 0; }
+      .print-area table{ border:1px solid #000; }
+      .print-area th, .print-area td{ border-bottom:1px solid #000; color:#000; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" id="logoBox" title="POP & CO"></div>
+        <div class="title">
+          <h1 id="companyTitle">POP & CO — Sistema de Vendas / Pedidos / Caixa</h1>
+          <p id="subtitle">Salva automático no navegador + exporta backup. Fechamento do dia com impressão.</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn ghost" id="btnBackup">💾 Exportar Backup (JSON)</button>
+        <button class="btn ghost" id="btnImport">📥 Importar Backup</button>
+        <button class="btn" id="btnSalvar">✅ Salvar agora</button>
+        <button class="btn danger" id="btnZerar">🧨 Zerar tudo</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <nav>
+        <div class="nav-title">MENU</div>
+        <button class="nav-item active" data-view="home">📊 Painel <small id="navDate"></small></button>
+        <button class="nav-item" data-view="pedido">🧾 Novo Pedido</button>
+        <button class="nav-item" data-view="vendas">📦 Vendas / Pedidos</button>
+        <button class="nav-item" data-view="receber">💰 Recebimentos (Fiado)</button>
+        <button class="nav-item" data-view="caixa">🏦 Caixa (Entradas/Saídas)</button>
+        <button class="nav-item" data-view="fechamento">🧮 Fechamento do Dia</button>
+        <button class="nav-item" data-view="produtos">🍿 Produtos</button>
+        <button class="nav-item" data-view="config">⚙️ Configurações</button>
+
+        <div class="hr"></div>
+        <div class="nav-title">DIA</div>
+        <div class="card">
+          <div class="row" style="margin-bottom:0;">
+            <div class="field">
+              <label>Data do movimento</label>
+              <input type="date" id="movDate" />
+            </div>
+            <div class="field tiny">
+              <button class="btn primary" id="btnTrocarDia">📅 Abrir dia</button>
+            </div>
+          </div>
+          <p class="muted" style="margin:10px 0 0;">
+            O sistema separa tudo por data. Dá pra abrir qualquer dia.
+          </p>
+        </div>
+      </nav>
+
+      <main>
+        <!-- HOME -->
+        <section id="view-home">
+          <h2>📊 Painel do Dia</h2>
+          <div class="kpis" id="kpis"></div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <div class="card" style="flex:1; min-width:260px;">
+              <h2 style="margin-bottom:6px;">Atalhos</h2>
+              <div class="actions" style="justify-content:flex-start;">
+                <button class="btn primary" id="goPedido">🧾 Criar pedido</button>
+                <button class="btn" id="goVendas">📦 Ver pedidos</button>
+                <button class="btn" id="goFechamento">🧮 Fechamento</button>
+                <button class="btn ghost" id="goPrint">🖨️ Imprimir relatório</button>
+              </div>
+              <p class="muted" style="margin:10px 0 0;">Use “FIADO” quando o cliente paga depois.</p>
+            </div>
+
+            <div class="card" style="flex:1; min-width:260px;">
+              <h2 style="margin-bottom:6px;">Resumo rápido</h2>
+              <div id="quickSummary" class="muted"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- NOVO PEDIDO -->
+        <section id="view-pedido" style="display:none;">
+          <h2>🧾 Novo Pedido</h2>
+
+          <div class="row">
+            <div class="field">
+              <label>Cliente / Nome</label>
+              <input id="pCliente" placeholder="Ex.: Maria, João, Empresa X" />
+            </div>
+            <div class="field">
+              <label>Contato (opcional)</label>
+              <input id="pContato" placeholder="WhatsApp/Instagram/Telefone" />
+            </div>
+            <div class="field small">
+              <label>Status</label>
+              <select id="pStatus">
+                <option value="ABERTO">ABERTO</option>
+                <option value="EM PRODUÇÃO">EM PRODUÇÃO</option>
+                <option value="PRONTO">PRONTO</option>
+                <option value="ENTREGUE">ENTREGUE</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label>Produto</label>
+              <select id="pProduto"></select>
+            </div>
+            <div class="field tiny">
+              <label>Qtd</label>
+              <input id="pQtd" type="number" min="1" value="1" />
+            </div>
+            <div class="field tiny">
+              <button class="btn primary" id="btnAddItem">➕ Adicionar</button>
+            </div>
+            <div class="field small">
+              <label>Desconto (R$)</label>
+              <input id="pDesconto" type="number" min="0" step="0.01" value="0" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom:8px;">Itens do pedido</h2>
+            <div id="pedidoItens"></div>
+
+            <div class="hr"></div>
+
+            <div class="row">
+              <div class="field">
+                <label>Observações</label>
+                <input id="pObs" placeholder="Ex.: entrega 18h, embalagem presente, sem lactose..." />
+              </div>
+              <div class="field small">
+                <label>Pagamento</label>
+                <select id="pPagamento">
+                  <option value="DINHEIRO">DINHEIRO</option>
+                  <option value="PIX">PIX</option>
+                  <option value="CARTÃO">CARTÃO</option>
+                  <option value="FIADO">FIADO / A RECEBER</option>
+                </select>
+              </div>
+              <div class="field small">
+                <label>Valor pago agora (R$)</label>
+                <input id="pPagoAgora" type="number" min="0" step="0.01" value="0" />
+              </div>
+            </div>
+
+            <div class="row" style="justify-content:space-between; align-items:center;">
+              <div class="muted">
+                Total: <b id="pTotal">R$ 0,00</b>
+                <span style="margin:0 10px;">|</span>
+                A receber: <b id="pReceber">R$ 0,00</b>
+              </div>
+              <div class="actions">
+                <button class="btn" id="btnLimparPedido">🧹 Limpar</button>
+                <button class="btn primary" id="btnSalvarPedido">✅ Salvar pedido</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VENDAS -->
+        <section id="view-vendas" style="display:none;">
+          <h2>📦 Vendas / Pedidos</h2>
+
+          <div class="row">
+            <div class="field">
+              <label>Buscar</label>
+              <input id="vBusca" placeholder="Cliente, produto, status..." />
+            </div>
+            <div class="field small">
+              <label>Status</label>
+              <select id="vStatus">
+                <option value="">(Todos)</option>
+                <option value="ABERTO">ABERTO</option>
+                <option value="EM PRODUÇÃO">EM PRODUÇÃO</option>
+                <option value="PRONTO">PRONTO</option>
+                <option value="ENTREGUE">ENTREGUE</option>
+                <option value="CANCELADO">CANCELADO</option>
+              </select>
+            </div>
+            <div class="field small">
+              <label>Pagamento</label>
+              <select id="vPag">
+                <option value="">(Todos)</option>
+                <option value="DINHEIRO">DINHEIRO</option>
+                <option value="PIX">PIX</option>
+                <option value="CARTÃO">CARTÃO</option>
+                <option value="FIADO">FIADO</option>
+              </select>
+            </div>
+            <div class="field tiny">
+              <button class="btn" id="btnAtualizarVendas">🔄 Atualizar</button>
+            </div>
+          </div>
+
+          <div id="vendasTabela"></div>
+        </section>
+
+        <!-- RECEBIMENTOS -->
+        <section id="view-receber" style="display:none;">
+          <h2>💰 Recebimentos (Fiado / A Receber)</h2>
+          <p class="muted">Pedidos com valor a receber. Você marca como pago e escolhe a forma.</p>
+
+          <div class="row">
+            <div class="field">
+              <label>Buscar</label>
+              <input id="rBusca" placeholder="Cliente, contato..." />
+            </div>
+            <div class="field tiny">
+              <button class="btn" id="btnAtualizarReceber">🔄 Atualizar</button>
+            </div>
+          </div>
+
+          <div id="receberTabela"></div>
+        </section>
+
+        <!-- CAIXA -->
+        <section id="view-caixa" style="display:none;">
+          <h2>🏦 Caixa — Entradas/Saídas</h2>
+          <p class="muted">Lance gastos e outras movimentações do dia (troco, compras, entregas...).</p>
+
+          <div class="card">
+            <div class="row">
+              <div class="field">
+                <label>Descrição</label>
+                <input id="cDesc" placeholder="Ex.: compra de milho, gás, troco..." />
+              </div>
+              <div class="field small">
+                <label>Tipo</label>
+                <select id="cTipo">
+                  <option value="ENTRADA">ENTRADA</option>
+                  <option value="SAÍDA">SAÍDA</option>
+                </select>
+              </div>
+              <div class="field small">
+                <label>Forma</label>
+                <select id="cForma">
+                  <option value="DINHEIRO">DINHEIRO</option>
+                  <option value="PIX">PIX</option>
+                  <option value="CARTÃO">CARTÃO</option>
+                  <option value="OUTROS">OUTROS</option>
+                </select>
+              </div>
+              <div class="field small">
+                <label>Valor (R$)</label>
+                <input id="cValor" type="number" min="0" step="0.01" value="0" />
+              </div>
+              <div class="field tiny">
+                <button class="btn primary" id="btnAddMov">➕ Lançar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+          <div id="caixaTabela"></div>
+        </section>
+
+        <!-- FECHAMENTO -->
+        <section id="view-fechamento" style="display:none;">
+          <h2>🧮 Fechamento do Dia</h2>
+          <p class="muted">Resumo do dia + imprimir + salvar arquivo do dia.</p>
+
+          <div class="row">
+            <div class="card" style="flex:1; min-width:260px;">
+              <h2 style="margin-bottom:6px;">Conferir dinheiro físico</h2>
+              <div class="row">
+                <div class="field small">
+                  <label>Dinheiro contado (R$)</label>
+                  <input id="fDinheiroContado" type="number" min="0" step="0.01" value="0" />
+                </div>
+                <div class="field tiny">
+                  <button class="btn" id="btnConferir">🧾 Conferir</button>
+                </div>
+              </div>
+              <div id="fResultado" class="muted"></div>
+            </div>
+
+            <div class="card" style="flex:1; min-width:260px;">
+              <h2 style="margin-bottom:6px;">Ações</h2>
+              <div class="actions" style="justify-content:flex-start;">
+                <button class="btn primary" id="btnPrint">🖨️ Imprimir</button>
+                <button class="btn ghost" id="btnExportDia">💾 Salvar Dia (JSON)</button>
+                <button class="btn" id="btnExportCSV">📄 Exportar CSV (Vendas)</button>
+              </div>
+              <p class="muted" style="margin:10px 0 0;">O sistema também salva automático no navegador.</p>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+          <div id="fechamentoResumo"></div>
+        </section>
+
+        <!-- PRODUTOS -->
+        <section id="view-produtos" style="display:none;">
+          <h2>🍿 Produtos</h2>
+          <p class="muted">Cadastre sabores/tamanhos. Depois eles aparecem no “Novo Pedido”.</p>
+
+          <div class="card">
+            <div class="row">
+              <div class="field">
+                <label>Nome do produto</label>
+                <input id="prNome" placeholder="Ex.: Caramelo (Pote 250g)" />
+              </div>
+              <div class="field small">
+                <label>Preço (R$)</label>
+                <input id="prPreco" type="number" min="0" step="0.01" value="0" />
+              </div>
+              <div class="field small">
+                <label>Ativo?</label>
+                <select id="prAtivo">
+                  <option value="true">SIM</option>
+                  <option value="false">NÃO</option>
+                </select>
+              </div>
+              <div class="field tiny">
+                <button class="btn primary" id="btnAddProd">➕ Cadastrar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+          <div id="prodTabela"></div>
+        </section>
+
+        <!-- CONFIG -->
+        <section id="view-config" style="display:none;">
+          <h2>⚙️ Configurações</h2>
+
+          <div class="row">
+            <div class="card" style="flex:1; min-width:260px;">
+              <h2 style="margin-bottom:6px;">Identidade</h2>
+              <div class="row">
+                <div class="field">
+                  <label>Nome da empresa</label>
+                  <input id="cfgNome" />
+                </div>
+                <div class="field">
+                  <label>Rodapé (Whats/Instagram)</label>
+                  <input id="cfgRodape" placeholder="Ex.: (17) 99999-9999 | @popco" />
+                </div>
+              </div>
+              <p class="muted" style="margin:0;">Tudo fica salvo automaticamente.</p>
+              <div class="actions" style="justify-content:flex-start; margin-top:10px;">
+                <button class="btn" id="btnSalvarConfig">✅ Salvar config</button>
+              </div>
+            </div>
+
+            <div class="card" style="flex:1; min-width:260px;">
+              <h2 style="margin-bottom:6px;">Backup</h2>
+              <p class="muted">Use backup todo dia pra nunca perder.</p>
+              <div class="actions" style="justify-content:flex-start;">
+                <button class="btn ghost" id="btnBackup2">💾 Exportar Backup</button>
+                <button class="btn ghost" id="btnImport2">📥 Importar</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- IMPRESSÃO -->
+  <div class="print-area" id="printArea">
+    <h1 id="printTitle">POP & CO — Fechamento do Dia</h1>
+    <div class="box" id="printMeta"></div>
+    <div class="box" id="printResumo"></div>
+    <div class="box">
+      <b>Vendas / Pedidos do dia</b>
+      <div id="printVendas"></div>
+    </div>
+    <div class="box" id="printRodape"></div>
+  </div>
+
+  <div class="toast" id="toast">
+    <b id="toastTitle">OK</b>
+    <small id="toastMsg">Pronto.</small>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "POP_CO_APP_V2";
+  const money = (n) => (Number(n||0)).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  const todayISO = () => new Date().toISOString().slice(0,10);
+  const uid = () => Math.random().toString(16).slice(2) + "-" + Date.now().toString(16);
+
+  const $ = (id) => document.getElementById(id);
+
+  const toast = (title, msg) => {
+    const t = $("toast");
+    $("toastTitle").textContent = title;
+    $("toastMsg").textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 1800);
+  };
+
+  const defaultState = () => ({
+    cfg: { nome: "POP & CO", rodape: "" },
+    currentDate: todayISO(),
+    days: {
+      [todayISO()]: {
+        produtos: [
+          {id: uid(), nome:"Pipoca Gourmet Caramelo (250g)", preco: 18.00, ativo:true},
+          {id: uid(), nome:"Pipoca Gourmet Ninho (250g)", preco: 20.00, ativo:true},
+        ],
+        pedidos: [],
+        caixa: []
+      }
+    }
+  });
+
+  let state = null;
+
+  const load = () => {
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      state = raw ? JSON.parse(raw) : defaultState();
+    }catch(e){
+      console.error(e);
+      state = defaultState();
+    }
+  };
+
+  const save = () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    toast("Salvo", "Dados guardados no navegador.");
+  };
+
+  const getDay = () => {
+    const d = state.currentDate;
+    if(!state.days[d]){
+      state.days[d] = { produtos: [], pedidos: [], caixa: [] };
+    }
+    return state.days[d];
+  };
+
+  const svgLogo = () => `
+    <svg width="64" height="64" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="POP & CO">
+      <circle cx="50" cy="50" r="50" fill="#C35A12"/>
+      <text x="50" y="46" text-anchor="middle" font-size="30" font-weight="900" fill="#F7E6CC" font-family="Georgia, serif">Pop</text>
+      <text x="50" y="72" text-anchor="middle" font-size="28" font-weight="900" fill="#F7E6CC" font-family="Georgia, serif">&amp;Co.</text>
+    </svg>
+  `;
+
+  const setLogo = () => {
+    $("logoBox").innerHTML = svgLogo();
+    $("companyTitle").textContent = `${state.cfg.nome} — Sistema de Vendas / Pedidos / Caixa`;
+    $("printTitle").textContent = `${state.cfg.nome} — Fechamento do Dia`;
+  };
+
+  const gotoView = (name) => {
+    document.querySelectorAll("main section").forEach(s => s.style.display="none");
+    $("view-"+name).style.display = "block";
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+    document.querySelector(`.nav-item[data-view="${name}"]`)?.classList.add("active");
+    refreshAll();
+  };
+
+  // ======= PRODUTOS =======
+  const renderProdutosSelect = () => {
+    const day = getDay();
+    const sel = $("pProduto");
+    sel.innerHTML = "";
+    const ativos = day.produtos.filter(p => p.ativo);
+    if(ativos.length === 0){
+      sel.innerHTML = `<option value="">(Cadastre um produto primeiro)</option>`;
+      return;
+    }
+    for(const p of ativos){
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = `${p.nome} — ${money(p.preco)}`;
+      sel.appendChild(opt);
+    }
+  };
+
+  const renderTabelaProdutos = () => {
+    const day = getDay();
+    if(day.produtos.length === 0){
+      $("prodTabela").innerHTML = `<div class="card muted">Nenhum produto cadastrado.</div>`;
+      return;
+    }
+    const rows = day.produtos.map(p => `
+      <tr>
+        <td><b>${escapeHTML(p.nome)}</b></td>
+        <td class="right">${money(p.preco)}</td>
+        <td>${p.ativo ? `<span class="pill ok">ATIVO</span>` : `<span class="pill warn">INATIVO</span>`}</td>
+        <td class="right">
+          <button class="btn" data-act="toggleProd" data-id="${p.id}">Ativar/Desativar</button>
+          <button class="btn danger" data-act="delProd" data-id="${p.id}">Excluir</button>
+        </td>
+      </tr>
+    `).join("");
+    $("prodTabela").innerHTML = `
+      <table>
+        <thead><tr><th>Produto</th><th class="right">Preço</th><th>Status</th><th class="right">Ações</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  };
+
+  // ======= PEDIDO (builder) =======
+  let builder = { itens: [] };
+
+  const calcPedido = () => {
+    const day = getDay();
+    const desconto = Number($("pDesconto").value||0);
+    const totalItens = builder.itens.reduce((s,it)=> s + (it.preco * it.qtd), 0);
+    const total = Math.max(0, totalItens - desconto);
+
+    const forma = $("pPagamento").value;
+    let pagoAgora = Number($("pPagoAgora").value||0);
+    if(forma !== "FIADO"){
+      // se não é fiado, assume pago total (se usuário não preencheu)
+      if(pagoAgora === 0) pagoAgora = total;
+    }
+    pagoAgora = Math.min(pagoAgora, total);
+
+    const aReceber = Math.max(0, total - pagoAgora);
+
+    $("pTotal").textContent = money(total);
+    $("pReceber").textContent = money(aReceber);
+    return { total, desconto, pagoAgora, aReceber };
+  };
+
+  const renderItensPedido = () => {
+    if(builder.itens.length === 0){
+      $("pedidoItens").innerHTML = `<div class="muted">Nenhum item adicionado.</div>`;
+      calcPedido();
+      return;
+    }
+    const rows = builder.itens.map((it,idx)=>`
+      <tr>
+        <td><b>${escapeHTML(it.nome)}</b><div class="muted">${money(it.preco)} cada</div></td>
+        <td class="right">${it.qtd}</td>
+        <td class="right">${money(it.preco*it.qtd)}</td>
+        <td class="right"><button class="btn danger" data-act="delItem" data-idx="${idx}">Remover</button></td>
+      </tr>
+    `).join("");
+    $("pedidoItens").innerHTML = `
+      <table>
+        <thead><tr><th>Item</th><th class="right">Qtd</th><th class="right">Subtotal</th><th class="right">Ação</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+    calcPedido();
+  };
+
+  // ======= VENDAS / RECEBER / CAIXA =======
+  const statusPill = (s) => {
+    if(s==="ENTREGUE") return `<span class="pill ok">ENTREGUE</span>`;
+    if(s==="CANCELADO") return `<span class="pill bad">CANCELADO</span>`;
+    if(s==="PRONTO") return `<span class="pill warn">PRONTO</span>`;
+    return `<span class="pill">${escapeHTML(s)}</span>`;
+  };
+
+  const renderVendas = () => {
+    const day = getDay();
+    const busca = ($("vBusca").value||"").toLowerCase();
+    const st = $("vStatus").value;
+    const pg = $("vPag").value;
+
+    const list = day.pedidos.filter(p => {
+      const blob = (p.cliente+" "+p.contato+" "+p.itens.map(i=>i.nome).join(" ")).toLowerCase();
+      if(busca && !blob.includes(busca)) return false;
+      if(st && p.status !== st) return false;
+      if(pg && p.pagamento !== pg) return false;
+      return true;
+    });
+
+    if(list.length === 0){
+      $("vendasTabela").innerHTML = `<div class="card muted">Nenhum pedido encontrado.</div>`;
+      return;
+    }
+
+    const rows = list.map(p => `
+      <tr>
+        <td>
+          <b>${escapeHTML(p.cliente || "(Sem nome)")}</b>
+          <div class="muted">${escapeHTML(p.contato||"")}</div>
+          <div class="muted">${p.itens.map(i=>`${escapeHTML(i.nome)} x${i.qtd}`).join(" • ")}</div>
+        </td>
+        <td>${statusPill(p.status)}</td>
+        <td><span class="pill">${escapeHTML(p.pagamento)}</span></td>
+        <td class="right">
+          <b>${money(p.total)}</b>
+          <div class="muted">Pago: ${money(p.pagoAgora)} • A receber: ${money(p.aReceber)}</div>
+        </td>
+        <td class="right">
+          <button class="btn" data-act="nextStatus" data-id="${p.id}">Avançar status</button>
+          <button class="btn danger" data-act="cancelPedido" data-id="${p.id}">Cancelar</button>
+        </td>
+      </tr>
+    `).join("");
+
+    $("vendasTabela").innerHTML = `
+      <table>
+        <thead><tr><th>Pedido</th><th>Status</th><th>Pagamento</th><th class="right">Valores</th><th class="right">Ações</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  };
+
+  const renderReceber = () => {
+    const day = getDay();
+    const busca = ($("rBusca").value||"").toLowerCase();
+
+    const list = day.pedidos.filter(p => p.aReceber > 0 && p.status !== "CANCELADO")
+      .filter(p => {
+        const blob = (p.cliente+" "+p.contato).toLowerCase();
+        if(busca && !blob.includes(busca)) return false;
+        return true;
+      });
+
+    if(list.length === 0){
+      $("receberTabela").innerHTML = `<div class="card muted">Nada a receber.</div>`;
+      return;
+    }
+
+    const rows = list.map(p => `
+      <tr>
+        <td>
+          <b>${escapeHTML(p.cliente || "(Sem nome)")}</b>
+          <div class="muted">${escapeHTML(p.contato||"")}</div>
+        </td>
+        <td>${statusPill(p.status)}</td>
+        <td class="right"><b>${money(p.aReceber)}</b></td>
+        <td class="right">
+          <select data-act="formaReceber" data-id="${p.id}">
+            <option value="DINHEIRO">DINHEIRO</option>
+            <option value="PIX">PIX</option>
+            <option value="CARTÃO">CARTÃO</option>
+          </select>
+        </td>
+        <td class="right">
+          <button class="btn primary" data-act="quitar" data-id="${p.id}">Marcar pago</button>
+        </td>
+      </tr>
+    `).join("");
+
+    $("receberTabela").innerHTML = `
+      <table>
+        <thead><tr><th>Cliente</th><th>Status</th><th class="right">A receber</th><th class="right">Forma</th><th class="right">Ação</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  };
+
+  const renderCaixa = () => {
+    const day = getDay();
+    if(day.caixa.length === 0){
+      $("caixaTabela").innerHTML = `<div class="card muted">Nenhuma movimentação no caixa.</div>`;
+      return;
+    }
+    const rows = day.caixa.map(m => `
+      <tr>
+        <td><b>${escapeHTML(m.desc)}</b></td>
+        <td>${m.tipo === "ENTRADA" ? `<span class="pill ok">ENTRADA</span>` : `<span class="pill bad">SAÍDA</span>`}</td>
+        <td><span class="pill">${escapeHTML(m.forma)}</span></td>
+        <td class="right"><b>${money(m.valor)}</b></td>
+        <td class="right"><button class="btn danger" data-act="delMov" data-id="${m.id}">Excluir</button></td>
+      </tr>
+    `).join("");
+
+    $("caixaTabela").innerHTML = `
+      <table>
+        <thead><tr><th>Descrição</th><th>Tipo</th><th>Forma</th><th class="right">Valor</th><th class="right">Ação</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  };
+
+  // ======= FECHAMENTO / KPIs =======
+  const totals = () => {
+    const day = getDay();
+    const pedidosValidos = day.pedidos.filter(p => p.status !== "CANCELADO");
+    const vendasTotal = pedidosValidos.reduce((s,p)=> s + p.total, 0);
+    const recebidoTotal = pedidosValidos.reduce((s,p)=> s + p.pagoAgora, 0);
+    const aReceberTotal = pedidosValidos.reduce((s,p)=> s + p.aReceber, 0);
+
+    const porForma = { DINHEIRO:0, PIX:0, "CARTÃO":0, FIADO:0 };
+    for(const p of pedidosValidos){
+      if(p.pagamento === "FIADO"){
+        porForma.FIADO += p.total; // venda no fiado
+      }else{
+        porForma[p.pagamento] = (porForma[p.pagamento]||0) + p.total;
+      }
+    }
+
+    const movEntrada = day.caixa.filter(m=>m.tipo==="ENTRADA").reduce((s,m)=> s+m.valor, 0);
+    const movSaida = day.caixa.filter(m=>m.tipo==="SAÍDA").reduce((s,m)=> s+m.valor, 0);
+
+    // caixa “teórico” (entradas recebidas + entradas extras) - (saídas)
+    const caixaTeorico = (recebidoTotal + movEntrada) - movSaida;
+
+    // dinheiro teórico: (vendas em dinheiro recebidas) + (entradas em dinheiro) - (saídas em dinheiro)
+    const dinheiroVendas = pedidosValidos
+      .filter(p=>p.pagamento==="DINHEIRO")
+      .reduce((s,p)=> s + p.total, 0);
+    const dinheiroEntrada = day.caixa.filter(m=>m.tipo==="ENTRADA" && m.forma==="DINHEIRO").reduce((s,m)=>s+m.valor,0);
+    const dinheiroSaida  = day.caixa.filter(m=>m.tipo==="SAÍDA" && m.forma==="DINHEIRO").reduce((s,m)=>s+m.valor,0);
+    const dinheiroTeorico = (dinheiroVendas + dinheiroEntrada) - dinheiroSaida;
+
+    return { pedidosValidos, vendasTotal, recebidoTotal, aReceberTotal, porForma, movEntrada, movSaida, caixaTeorico, dinheiroTeorico };
+  };
+
+  const renderKPIs = () => {
+    const t = totals();
+    const day = getDay();
+    const qtdPedidos = day.pedidos.filter(p=>p.status!=="CANCELADO").length;
+    $("kpis").innerHTML = `
+      <div class="kpi"><div class="label">Pedidos (válidos)</div><div class="value">${qtdPedidos}</div><div class="sub">Data: ${state.currentDate}</div></div>
+      <div class="kpi"><div class="label">Vendas (total)</div><div class="value">${money(t.vendasTotal)}</div><div class="sub">Inclui fiado</div></div>
+      <div class="kpi"><div class="label">Recebido hoje</div><div class="value">${money(t.recebidoTotal)}</div><div class="sub">Sem a receber</div></div>
+      <div class="kpi"><div class="label">A receber</div><div class="value">${money(t.aReceberTotal)}</div><div class="sub">Fiado pendente</div></div>
+    `;
+
+    $("quickSummary").innerHTML = `
+      <div>Dinheiro: <b>${money(t.porForma.DINHEIRO||0)}</b></div>
+      <div>Pix: <b>${money(t.porForma.PIX||0)}</b></div>
+      <div>Cartão: <b>${money(t.porForma["CARTÃO"]||0)}</b></div>
+      <div>Fiado (venda): <b>${money(t.porForma.FIADO||0)}</b></div>
+      <div class="hr"></div>
+      <div>Caixa teórico (recebido + entradas - saídas): <b>${money(t.caixaTeorico)}</b></div>
+    `;
+  };
+
+  const renderFechamento = () => {
+    const t = totals();
+    const html = `
+      <div class="card">
+        <h2 style="margin-bottom:6px;">Resumo</h2>
+        <div class="row">
+          <div class="field small"><div class="muted">Vendas (total)</div><div style="font-weight:1000; font-size:18px;">${money(t.vendasTotal)}</div></div>
+          <div class="field small"><div class="muted">Recebido</div><div style="font-weight:1000; font-size:18px;">${money(t.recebidoTotal)}</div></div>
+          <div class="field small"><div class="muted">A receber</div><div style="font-weight:1000; font-size:18px;">${money(t.aReceberTotal)}</div></div>
+          <div class="field small"><div class="muted">Caixa teórico</div><div style="font-weight:1000; font-size:18px;">${money(t.caixaTeorico)}</div></div>
+        </div>
+        <div class="hr"></div>
+        <div class="row">
+          <div class="field small"><div class="muted">Dinheiro (vendas)</div><div style="font-weight:1000;">${money(t.porForma.DINHEIRO||0)}</div></div>
+          <div class="field small"><div class="muted">Pix</div><div style="font-weight:1000;">${money(t.porForma.PIX||0)}</div></div>
+          <div class="field small"><div class="muted">Cartão</div><div style="font-weight:1000;">${money(t.porForma["CARTÃO"]||0)}</div></div>
+          <div class="field small"><div class="muted">Fiado (venda)</div><div style="font-weight:1000;">${money(t.porForma.FIADO||0)}</div></div>
+        </div>
+        <div class="hr"></div>
+        <div class="muted">
+          Mov. Caixa: Entradas ${money(t.movEntrada)} | Saídas ${money(t.movSaida)} |
+          Dinheiro teórico em mãos: <b>${money(t.dinheiroTeorico)}</b>
+        </div>
+      </div>
+    `;
+    $("fechamentoResumo").innerHTML = html;
+  };
+
+  // ======= IMPRESSÃO =======
+  const printFechamento = () => {
+    const t = totals();
+    $("printMeta").innerHTML = `<b>Data:</b> ${state.currentDate}<br><b>Empresa:</b> ${escapeHTML(state.cfg.nome)}`;
+    $("printResumo").innerHTML = `
+      <b>Resumo</b><br>
+      Vendas: ${money(t.vendasTotal)}<br>
+      Recebido: ${money(t.recebidoTotal)}<br>
+      A receber: ${money(t.aReceberTotal)}<br>
+      Caixa teórico: ${money(t.caixaTeorico)}<br>
+      Dinheiro teórico: ${money(t.dinheiroTeorico)}<br>
+      <br><b>Por forma</b><br>
+      Dinheiro: ${money(t.porForma.DINHEIRO||0)}<br>
+      Pix: ${money(t.porForma.PIX||0)}<br>
+      Cartão: ${money(t.porForma["CARTÃO"]||0)}<br>
+      Fiado (venda): ${money(t.porForma.FIADO||0)}<br>
+    `;
+    const rows = t.pedidosValidos.map(p => `
+      <tr>
+        <td><b>${escapeHTML(p.cliente||"(Sem nome)")}</b><br>${escapeHTML(p.contato||"")}</td>
+        <td>${escapeHTML(p.status)}</td>
+        <td>${escapeHTML(p.pagamento)}</td>
+        <td class="right">${money(p.total)}</td>
+      </tr>
+    `).join("");
+    $("printVendas").innerHTML = `
+      <table>
+        <thead><tr><th>Cliente</th><th>Status</th><th>Pagamento</th><th class="right">Total</th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="4">Sem vendas</td></tr>`}</tbody>
+      </table>
+    `;
+    $("printRodape").innerHTML = `<b>${escapeHTML(state.cfg.rodape || "")}</b>`;
+    window.print();
+  };
+
+  // ======= EXPORT / IMPORT =======
+  const downloadFile = (filename, content, mime="application/json") => {
+    const blob = new Blob([content], {type:mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadBackup = () => {
+    downloadFile(`POP_CO_BACKUP_${todayISO()}.json`, JSON.stringify(state, null, 2));
+    toast("Backup", "Arquivo JSON baixado.");
+  };
+
+  const downloadDia = () => {
+    const day = getDay();
+    const payload = { cfg: state.cfg, date: state.currentDate, day };
+    downloadFile(`POP_CO_DIA_${state.currentDate}.json`, JSON.stringify(payload, null, 2));
+    toast("Dia salvo", "Arquivo do dia baixado.");
+  };
+
+  const exportCSV = () => {
+    const t = totals();
+    const head = ["Data","Cliente","Contato","Status","Pagamento","Total","PagoAgora","AReceber","Itens"].join(";");
+    const lines = t.pedidosValidos.map(p => {
+      const itens = p.itens.map(i=>`${i.nome} x${i.qtd}`).join(" | ");
+      return [
+        state.currentDate,
+        safeCSV(p.cliente), safeCSV(p.contato),
+        p.status, p.pagamento,
+        String(p.total).replace(".",","),
+        String(p.pagoAgora).replace(".",","),
+        String(p.aReceber).replace(".",","),
+        safeCSV(itens)
+      ].join(";");
+    });
+    downloadFile(`POP_CO_VENDAS_${state.currentDate}.csv`, [head, ...lines].join("\n"), "text/csv;charset=utf-8");
+    toast("CSV", "Arquivo CSV baixado.");
+  };
+
+  const importBackup = () => {
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "application/json";
+    inp.onchange = () => {
+      const file = inp.files?.[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try{
+          const data = JSON.parse(reader.result);
+          state = data;
+          // garantia mínima
+          if(!state.cfg) state.cfg = {nome:"POP & CO", rodape:""};
+          if(!state.currentDate) state.currentDate = todayISO();
+          if(!state.days) state.days = {};
+          save();
+          setLogo();
+          renderAll();
+          toast("Importado", "Backup carregado com sucesso.");
+        }catch(e){
+          console.error(e);
+          toast("Erro", "Backup inválido.");
+        }
+      };
+      reader.readAsText(file);
+    };
+    inp.click();
+  };
+
+  // ======= HELPERS =======
+  const escapeHTML = (s) => String(s||"").replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[m]));
+  const safeCSV = (s) => `"${String(s||"").replace(/"/g,'""')}"`;
+
+  const refreshAll = () => {
+    $("navDate").textContent = state.currentDate;
+    $("movDate").value = state.currentDate;
+    renderProdutosSelect();
+    renderItensPedido();
+    renderKPIs();
+    renderVendas();
+    renderReceber();
+    renderCaixa();
+    renderFechamento();
+  };
+
+  const renderAll = () => refreshAll();
+
+  // ======= EVENTS =======
+  const bindEvents = () => {
+    // navegação
+    document.querySelectorAll(".nav-item[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => gotoView(btn.dataset.view));
+    });
+
+    $("goPedido").onclick = () => gotoView("pedido");
+    $("goVendas").onclick = () => gotoView("vendas");
+    $("goFechamento").onclick = () => gotoView("fechamento");
+    $("goPrint").onclick = () => printFechamento();
+
+    // trocar dia
+    $("btnTrocarDia").onclick = () => {
+      const d = $("movDate").value || todayISO();
+      state.currentDate = d;
+      if(!state.days[d]) state.days[d] = { produtos: [], pedidos: [], caixa: [] };
+      save();
+      builder = { itens: [] };
+      toast("Dia aberto", `Agora: ${d}`);
+      refreshAll();
+      gotoView("home");
+    };
+
+    // salvar / backup / import / zerar
+    $("btnSalvar").onclick = save;
+    $("btnBackup").onclick = downloadBackup;
+    $("btnBackup2").onclick = downloadBackup;
+    $("btnImport").onclick = importBackup;
+    $("btnImport2").onclick = importBackup;
+
+    $("btnZerar").onclick = () => {
+      const ok = confirm("Tem certeza? Isso apaga TODOS os dados do sistema neste navegador.");
+      if(!ok) return;
+      localStorage.removeItem(STORAGE_KEY);
+      load();
+      setLogo();
+      renderAll();
+      toast("Zerado", "Tudo foi apagado.");
+    };
+
+    // config
+    $("btnSalvarConfig").onclick = () => {
+      state.cfg.nome = $("cfgNome").value.trim() || "POP & CO";
+      state.cfg.rodape = $("cfgRodape").value.trim() || "";
+      save();
+      setLogo();
+      toast("Config", "Atualizado.");
+    };
+
+    // produtos
+    $("btnAddProd").onclick = () => {
+      const day = getDay();
+      const nome = $("prNome").value.trim();
+      const preco = Number($("prPreco").value||0);
+      const ativo = $("prAtivo").value === "true";
+      if(!nome){ toast("Atenção","Informe o nome do produto."); return; }
+      if(preco <= 0){ toast("Atenção","Informe um preço válido."); return; }
+      day.produtos.push({id: uid(), nome, preco, ativo});
+      $("prNome").value = "";
+      $("prPreco").value = "0";
+      save();
+      refreshAll();
+      gotoView("produtos");
+    };
+
+    $("prodTabela").addEventListener("click", (e) => {
+      const act = e.target?.dataset?.act;
+      const id = e.target?.dataset?.id;
+      if(!act || !id) return;
+      const day = getDay();
+      const p = day.produtos.find(x=>x.id===id);
+      if(!p) return;
+      if(act==="toggleProd"){
+        p.ativo = !p.ativo;
+        save(); refreshAll();
+      }
+      if(act==="delProd"){
+        if(confirm("Excluir este produto?")){
+          day.produtos = day.produtos.filter(x=>x.id!==id);
+          save(); refreshAll();
+        }
+      }
+    });
+
+    // pedido builder
+    $("btnAddItem").onclick = () => {
+      const day = getDay();
+      const pid = $("pProduto").value;
+      const qtd = Math.max(1, Number($("pQtd").value||1));
+      const prod = day.produtos.find(p=>p.id===pid);
+      if(!prod){ toast("Atenção","Cadastre/seleciona um produto."); return; }
+      builder.itens.push({ id: uid(), prodId: prod.id, nome: prod.nome, preco: prod.preco, qtd });
+      $("pQtd").value = 1;
+      renderItensPedido();
+    };
+
+    $("pedidoItens").addEventListener("click", (e) => {
+      const act = e.target?.dataset?.act;
+      const idx = Number(e.target?.dataset?.idx);
+      if(act==="delItem"){
+        builder.itens.splice(idx,1);
+        renderItensPedido();
+      }
+    });
+
+    ["pDesconto","pPagamento","pPagoAgora"].forEach(id=>{
+      $(id).addEventListener("input", calcPedido);
+      $(id).addEventListener("change", calcPedido);
+    });
+
+    $("btnLimparPedido").onclick = () => {
+      builder = { itens: [] };
+      ["pCliente","pContato","pObs"].forEach(id => $(id).value="");
+      $("pDesconto").value = 0;
+      $("pPagoAgora").value = 0;
+      $("pPagamento").value = "DINHEIRO";
+      $("pStatus").value = "ABERTO";
+      renderItensPedido();
+      toast("Limpo","Pedido zerado.");
+    };
+
+    $("btnSalvarPedido").onclick = () => {
+      const day = getDay();
+      if(builder.itens.length === 0){ toast("Atenção","Adicione pelo menos 1 item."); return; }
+      const { total, desconto, pagoAgora, aReceber } = calcPedido();
+      const pedido = {
+        id: uid(),
+        createdAt: new Date().toISOString(),
+        cliente: $("pCliente").value.trim(),
+        contato: $("pContato").value.trim(),
+        status: $("pStatus").value,
+        pagamento: $("pPagamento").value,
+        desconto, total, pagoAgora, aReceber,
+        obs: $("pObs").value.trim(),
+        itens: builder.itens.map(i => ({nome:i.nome, qtd:i.qtd, preco:i.preco}))
+      };
+      day.pedidos.push(pedido);
+      save();
+      $("btnLimparPedido").click();
+      toast("Pedido salvo","Agora ele aparece em Vendas.");
+      gotoView("vendas");
+    };
+
+    // vendas ações
+    $("btnAtualizarVendas").onclick = () => renderVendas();
+
+    $("vendasTabela").addEventListener("click", (e) => {
+      const act = e.target?.dataset?.act;
+      const id = e.target?.dataset?.id;
+      if(!act || !id) return;
+      const day = getDay();
+      const p = day.pedidos.find(x=>x.id===id);
+      if(!p) return;
+
+      if(act==="cancelPedido"){
+        if(confirm("Cancelar este pedido?")){
+          p.status = "CANCELADO";
+          save(); refreshAll();
+        }
+      }
+
+      if(act==="nextStatus"){
+        const order = ["ABERTO","EM PRODUÇÃO","PRONTO","ENTREGUE"];
+        const idx = order.indexOf(p.status);
+        if(idx >= 0 && idx < order.length-1){
+          p.status = order[idx+1];
+        }else if(p.status === "CANCELADO"){
+          p.status = "ABERTO";
+        }else{
+          p.status = "ENTREGUE";
+        }
+        save(); refreshAll();
+      }
+    });
+
+    // receber
+    $("btnAtualizarReceber").onclick = () => renderReceber();
+
+    // forma escolhida por select
+    $("receberTabela").addEventListener("change", (e) => {
+      if(e.target?.dataset?.act !== "formaReceber") return;
+      const id = e.target.dataset.id;
+      const day = getDay();
+      const p = day.pedidos.find(x=>x.id===id);
+      if(!p) return;
+      p._formaRecebimento = e.target.value;
+      save();
+    });
+
+    $("receberTabela").addEventListener("click", (e) => {
+      const act = e.target?.dataset?.act;
+      const id = e.target?.dataset?.id;
+      if(act !== "quitar") return;
+      const day = getDay();
+      const p = day.pedidos.find(x=>x.id===id);
+      if(!p) return;
+
+      const forma = p._formaRecebimento || "PIX";
+      // ao quitar: soma pagoAgora e zera aReceber
+      p.pagoAgora += p.aReceber;
+      p.aReceber = 0;
+
+      // opcional: lançar no caixa como entrada extra (pra rastrear)
+      day.caixa.push({ id: uid(), desc:`Recebimento fiado: ${p.cliente||"(Sem nome)"}`, tipo:"ENTRADA", forma, valor: (p.pagoAgora) ? 0 : 0 });
+      // (acima eu não duplico valor no caixa pra não confundir, porque o "recebido" já considera pagoAgora do pedido)
+
+      save(); refreshAll();
+      toast("Recebido", `Fiado quitado via ${forma}.`);
+    });
+
+    // caixa
+    $("btnAddMov").onclick = () => {
+      const day = getDay();
+      const desc = $("cDesc").value.trim();
+      const tipo = $("cTipo").value;
+      const forma = $("cForma").value;
+      const valor = Number($("cValor").value||0);
+      if(!desc){ toast("Atenção","Informe a descrição."); return; }
+      if(valor <= 0){ toast("Atenção","Informe um valor válido."); return; }
+      day.caixa.push({ id: uid(), desc, tipo, forma, valor });
+      $("cDesc").value = "";
+      $("cValor").value = 0;
+      save(); refreshAll();
+      toast("Caixa", "Movimentação lançada.");
+    };
+
+    $("caixaTabela").addEventListener("click", (e) => {
+      const act = e.target?.dataset?.act;
+      const id = e.target?.dataset?.id;
+      if(act !== "delMov" || !id) return;
+      const day = getDay();
+      day.caixa = day.caixa.filter(m=>m.id!==id);
+      save(); refreshAll();
+    });
+
+    // fechamento
+    $("btnConferir").onclick = () => {
+      const t = totals();
+      const contado = Number($("fDinheiroContado").value||0);
+      const dif = contado - t.dinheiroTeorico;
+      const txt = `Dinheiro teórico: <b>${money(t.dinheiroTeorico)}</b><br>Contado: <b>${money(contado)}</b><br>Diferença: <b>${money(dif)}</b>`;
+      $("fResultado").innerHTML = txt;
+    };
+
+    $("btnPrint").onclick = printFechamento;
+    $("btnExportDia").onclick = downloadDia;
+    $("btnExportCSV").onclick = exportCSV;
+
+    // salvar automático ao fechar/atualizar
+    window.addEventListener("beforeunload", () => {
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(_){}
+    });
+  };
+
+  const seedInputs = () => {
+    $("movDate").value = state.currentDate;
+    $("cfgNome").value = state.cfg.nome || "POP & CO";
+    $("cfgRodape").value = state.cfg.rodape || "";
+  };
+
+  // INIT
+  const init = () => {
+    load();
+    setLogo();
+    seedInputs();
+    bindEvents();
+    refreshAll();
+    toast("Pronto", "Sistema carregado.");
+  };
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
